@@ -10,6 +10,7 @@ import re
 import tempfile
 
 import pymupdf
+from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
 
@@ -115,7 +116,7 @@ def rotate_pdf_pages(pdf_file, output_path, page_rotations):
     if os.path.normcase(input_path) == os.path.normcase(destination_path):
         raise ValueError("The output file must be different from the source file.")
 
-    output_dir = os.path.dirname(destination_path)
+    output_dir = os.path.dirname(destination_path) or os.getcwd()
     os.makedirs(output_dir, exist_ok=True)
     temporary_fd, temporary_path = tempfile.mkstemp(
         prefix=".pdf-rotate-",
@@ -307,9 +308,93 @@ def export_pdf_to_images(
     return created_files
 
 
+_PAGE_SIZES = {
+    "a4": (595, 842),
+    "a3": (842, 1191),
+}
+
+
+def _resolve_page_size(page_format, orientation, image_width, image_height):
+    format_name = str(page_format).strip().lower()
+    if format_name not in _PAGE_SIZES:
+        raise ValueError(f"Unsupported page format: {page_format}")
+
+    orientation_name = str(orientation).strip().lower()
+    if orientation_name not in {"portrait", "landscape", "auto"}:
+        raise ValueError(f"Unsupported page orientation: {orientation}")
+
+    if orientation_name == "auto":
+        orientation_name = "landscape" if image_width > image_height else "portrait"
+
+    page_width, page_height = _PAGE_SIZES[format_name]
+    if orientation_name == "landscape":
+        page_width, page_height = page_height, page_width
+    return page_width, page_height
+
+
+def convert_images_to_pdf(
+    image_files,
+    output_path,
+    page_format="a4",
+    orientation="auto",
+):
+    """Create a PDF from ordered image files."""
+    if not image_files:
+        raise ValueError("No image files selected.")
+    if not isinstance(output_path, str) or not output_path.lower().endswith(".pdf"):
+        raise ValueError("The output path must have a .pdf extension.")
+
+    normalized_images = []
+    for image_path in image_files:
+        if not is_image_file(image_path):
+            raise ValueError(f"The image file is missing or invalid: {image_path}")
+        normalized_images.append(os.path.abspath(image_path))
+
+    destination_path = os.path.abspath(output_path)
+    output_dir = os.path.dirname(destination_path)
+    os.makedirs(output_dir, exist_ok=True)
+    temporary_fd, temporary_path = tempfile.mkstemp(
+        prefix=".pdf-images-",
+        suffix=".pdf",
+        dir=output_dir,
+    )
+    os.close(temporary_fd)
+
+    document = pymupdf.open()
+    try:
+        for image_path in normalized_images:
+            with Image.open(image_path) as image:
+                page_width, page_height = _resolve_page_size(
+                    page_format,
+                    orientation,
+                    image.width,
+                    image.height,
+                )
+            page = document.new_page(width=page_width, height=page_height)
+            image_rect = pymupdf.Rect(0, 0, page_width, page_height)
+            page.insert_image(image_rect, filename=image_path, keep_proportion=True)
+
+        document.save(temporary_path)
+        os.replace(temporary_path, destination_path)
+    finally:
+        document.close()
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+    return destination_path
+
+
 def is_pdf_file(path):
     """Return whether the path points to an existing PDF file.
 
     Retourne True si le chemin correspond à un fichier PDF.
     """
     return isinstance(path, str) and path.lower().endswith(".pdf") and os.path.isfile(path)
+
+
+def is_image_file(path):
+    """Return whether the path points to an existing supported image file."""
+    if not isinstance(path, str) or not os.path.isfile(path):
+        return False
+    _, extension = os.path.splitext(path)
+    return extension.lower() in {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}

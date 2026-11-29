@@ -1,6 +1,6 @@
 # PDF Manager de GaLlaKk
 
-Una aplicación de escritorio en Python para combinar, dividir, comprimir, rotar y reordenar páginas PDF. La aplicación funciona localmente: puedes gestionar tus PDF sin subir ni compartir documentos privados con un servicio en línea.
+Una aplicación de escritorio en Python para combinar, dividir, comprimir, rotar y reordenar páginas PDF, exportar un PDF como imágenes y convertir un lote de imágenes a PDF. La aplicación funciona localmente: puedes gestionar tus PDF sin subir ni compartir documentos privados con un servicio en línea.
 
 ## Leer en otro idioma
 
@@ -12,6 +12,8 @@ Una aplicación de escritorio en Python para combinar, dividir, comprimir, rotar
 - Dividir un PDF en páginas individuales.
 - Comprimir PDF en modo sin pérdida o equilibrado.
 - Rotar y reordenar páginas antes de guardar.
+- Exportar un PDF como imágenes (PNG, JPEG, WebP).
+- Convertir un lote de imágenes en un PDF con formato A4/A3 y orientación vertical/horizontal/automática.
 - Mostrar el progreso de las operaciones que tardan más.
 
 ## Descargas
@@ -52,7 +54,7 @@ python -m pytest -q
 ## Estructura del proyecto
 
 - `pdf_manager.py`: punto de entrada de la aplicación y coordinación de la ventana principal.
-- `pdf_manager_ui/`: interfaz organizada por funciones de combinación, división, compresión y vista previa.
+- `pdf_manager_ui/`: interfaz organizada por funciones de combinación, división, compresión, exportación a imágenes, conversión de imágenes a PDF y vista previa.
 - `assets/icons/`: archivos de origen de los iconos de la aplicación.
 - `scripts/`: scripts independientes para compilar y empaquetar publicaciones.
 - `tests/`: pruebas de la aplicación y del servicio PDF.

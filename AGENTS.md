@@ -2,7 +2,7 @@
 
 ## Objectif
 
-PDF Manager by GaLlaKk est une application de bureau Python/Tkinter qui traite les PDF localement. Elle permet de fusionner, découper, compresser, prévisualiser, réorganiser et faire pivoter des pages. Aucun service en ligne n'est utilisé pour les opérations sur les documents.
+PDF Manager by GaLlaKk est une application de bureau Python/Tkinter qui traite les PDF localement. Elle permet de fusionner, découper, compresser, prévisualiser, réorganiser et faire pivoter des pages, d'exporter un PDF en images et de transformer un lot d'images en PDF. Aucun service en ligne n'est utilisé pour les opérations sur les documents.
 
 ## Architecture
 
@@ -11,8 +11,10 @@ PDF Manager by GaLlaKk est une application de bureau Python/Tkinter qui traite l
   - `merge.py` : sélection, ordre, aperçu et fusion des fichiers.
   - `split.py` : choix du PDF et du dossier de sortie pour le découpage.
   - `compress.py` : choix du mode et compression.
+  - `export_images.py` : export d'un PDF vers PNG/JPEG/WebP avec sélection de pages.
+  - `images_to_pdf.py` : conversion d'un lot d'images en un PDF avec format A4/A3 et orientation portrait/paysage/auto.
   - `preview.py` : aperçu des pages, rotations temporaires et enregistrement d'une copie pivotée.
-- `pdf_manager_service.py` contient les opérations PDF réutilisables par l'interface : `merge_pdfs`, `split_pdf_pages`, `compress_pdf`, `rotate_pdf_pages` et `is_pdf_file`.
+- `pdf_manager_service.py` contient les opérations PDF réutilisables par l'interface : `merge_pdfs`, `split_pdf_pages`, `compress_pdf`, `rotate_pdf_pages`, `export_pdf_to_images`, `convert_images_to_pdf`, `is_pdf_file` et `is_image_file`.
 - `pdf_manager_translations.py` contient les chaînes de l'interface. Les traductions doivent garder les mêmes clés et les mêmes paramètres de format dans toutes les langues.
 - `pdf_manager_version.py` déduit la version affichée du tag Git (`_build_version.py`, généré à la construction, sinon `git describe`).
 - `assets/icons/` contient les icônes sources. `scripts/build_application.py` les prépare et construit l'application autonome ; `scripts/package_release.py` archive le résultat.

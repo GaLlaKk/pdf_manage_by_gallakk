@@ -7,11 +7,13 @@ import string
 
 import pymupdf
 import pytest
+from PIL import Image
 from pypdf import PdfWriter
 
 from pdf_manager_service import (
     _parse_page_selection,
     compress_pdf,
+    convert_images_to_pdf,
     export_pdf_to_images,
     merge_pdfs,
     rotate_pdf_pages,
@@ -46,6 +48,11 @@ def _create_image_pdf(path):
     page.insert_text((20, 30), "Compression test")
     document.save(path)
     document.close()
+
+
+def _create_image(path, size, color):
+    image = Image.new("RGB", size=size, color=color)
+    image.save(path)
 
 
 def test_split_pdf_pages_names_for_single_digit_count(tmp_path):
@@ -265,3 +272,30 @@ def test_export_pdf_to_images_exports_selected_pages(tmp_path):
     ]
     assert all(os.path.isfile(path) for path in created)
     assert source.read_bytes() == original_bytes
+
+
+def test_convert_images_to_pdf_supports_auto_orientation(tmp_path):
+    first_image = tmp_path / "landscape.png"
+    second_image = tmp_path / "portrait.png"
+    _create_image(first_image, size=(1200, 800), color=(255, 0, 0))
+    _create_image(second_image, size=(800, 1200), color=(0, 0, 255))
+    output = tmp_path / "images.pdf"
+
+    assert convert_images_to_pdf(
+        [str(first_image), str(second_image)],
+        str(output),
+        page_format="a4",
+        orientation="auto",
+    ) == str(output)
+    with pymupdf.open(output) as document:
+        assert document.page_count == 2
+        assert document[0].rect.width > document[0].rect.height
+        assert document[1].rect.height > document[1].rect.width
+
+
+def test_convert_images_to_pdf_rejects_invalid_page_format(tmp_path):
+    source = tmp_path / "image.png"
+    _create_image(source, size=(600, 600), color=(10, 20, 30))
+
+    with pytest.raises(ValueError, match="Unsupported page format"):
+        convert_images_to_pdf([str(source)], str(tmp_path / "out.pdf"), page_format="letter")

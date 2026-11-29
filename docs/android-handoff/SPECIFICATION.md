@@ -76,11 +76,24 @@ Les chaînes sont déjà exportées en ressources Android (`res/values*/strings.
 voir §5). Suivre la langue du système, avec sélecteur dans l'application
 (`AppCompatDelegate.setApplicationLocales`) si souhaité.
 
+### 2.6 Images vers PDF
+- L'utilisateur sélectionne un **lot d'images** (jpg/jpeg/png/bmp/tif/tiff/webp)
+  via sélecteur multiple, glisser-déposer desktop ou partage entrant mobile.
+- L'ordre de sélection est conservé dans le PDF de sortie.
+- Paramètres :
+  - format de page : `A4` ou `A3` ;
+  - orientation : `portrait`, `landscape` ou `auto`.
+- En mode `auto`, chaque page est orientée selon le ratio de l'image source
+  (largeur > hauteur ⇒ paysage, sinon portrait).
+- Sortie : un seul fichier PDF choisi explicitement par l'utilisateur.
+- Validation : liste vide, image illisible, format/orientation non supportés,
+  ou chemin de sortie invalide ⇒ erreur explicite.
+
 ## 3. Correspondance Desktop → Android
 
 | Desktop (Tkinter)                  | Android natif                                            |
 |------------------------------------|----------------------------------------------------------|
-| Onglets Fusionner/Diviser/Compresser | `NavigationBar` + 3 écrans (Compose) ou onglets         |
+| Onglets Fusionner/Diviser/Compresser/Export images/Images vers PDF | `NavigationBar` + 5 écrans (Compose) ou onglets         |
 | Boîtes de dialogue fichiers        | Storage Access Framework (`OpenMultipleDocuments`, `CreateDocument`, `OpenDocumentTree`) |
 | Chemins de fichiers                | `Uri` (`content://`), jamais de chemin absolu ; copier vers le cache si la bibliothèque exige un `File` |
 | Glisser-déposer de fichiers        | Intent « Ouvrir avec / Partager vers » (`ACTION_VIEW`, `ACTION_SEND(_MULTIPLE)`) |
@@ -89,6 +102,7 @@ voir §5). Suivre la langue du système, avec sélecteur dans l'application
 | Aperçu (PyMuPDF)                   | `android.graphics.pdf.PdfRenderer`                       |
 | `pypdf` (fusion/découpe/rotation)  | PdfBox-Android (`com.tom-roush:pdfbox-android`) ou équivalent |
 | PyMuPDF (compression)              | voir §4                                                  |
+| Images vers PDF (PyMuPDF + Pillow) | PdfBox-Android ou moteur PDF natif + décodage Bitmap/ImageDecoder |
 
 ## 4. Points techniques à trancher
 
@@ -130,6 +144,8 @@ instrumentés/JVM :
 - rotation : source inchangée, refus de sortie = source, rotation invalide ;
 - compression : modes valides/invalides, source inchangée, fichier temporaire
   supprimé après échec ;
+- images vers PDF : ordre conservé, orientation auto par image, validation des
+  formats/paramètres non supportés ;
 - cohérence des chaînes : mêmes clés et mêmes placeholders dans toutes les langues.
 
 ## 7. Plan de livraison suggéré
@@ -137,8 +153,8 @@ instrumentés/JVM :
 1. Projet Gradle (Kotlin, Compose, minSdk 26+, targetSdk courant), CI GitHub
    Actions (lint + tests + `assembleRelease`).
 2. Couche `pdf/` pure Kotlin (équivalent de `pdf_manager_service.py`) + tests.
-3. Écran Fusion (sélection, ordre, aperçu, rotation) puis Découpe puis
-   Compression.
+3. Écrans Fusion (sélection, ordre, aperçu, rotation), Découpe, Compression,
+   Export images et Images vers PDF.
 4. Localisation (importer `res/`), RTL, accessibilité (TalkBack, tailles).
 5. Intents entrants (Ouvrir avec / Partager), polish Material 3 (mode sombre).
 6. Release signée (`android-v*` ou `v*` dans le nouveau dépôt), checksums.

@@ -7,7 +7,8 @@
 
 PDF Manager Android est la version **native (Kotlin)** de
 [PDF Manager by GaLlaKk](https://github.com/GaLlaKk/pdf_manage_by_gallakk).
-Elle fusionne, découpe, compresse, prévisualise et fait pivoter des PDF
+Elle fusionne, découpe, compresse, prévisualise et fait pivoter des PDF,
+exporte des PDF en images et transforme des lots d'images en PDF
 **localement**, sans aucun service en ligne.
 
 Le comportement attendu est décrit dans `docs/SPECIFICATION.md` : le lire en
@@ -32,10 +33,11 @@ premier. Le dépôt de référence (Python) fait foi pour la logique PDF :
 ## Architecture recommandée
 
 - `app/` : UI Jetpack Compose (Material 3), un écran par fonction
-  (Fusion, Découpe, Compression) + aperçu.
+  (Fusion, Découpe, Compression, Export images, Images vers PDF) + aperçu.
 - `pdf/` : logique PDF pure Kotlin, sans dépendance Android UI,
   testable en JVM. Équivalent de `pdf_manager_service.py` :
-  `mergePdfs`, `splitPdfPages`, `compressPdf`, `rotatePdfPages`, `isPdfFile`.
+  `mergePdfs`, `splitPdfPages`, `compressPdf`, `rotatePdfPages`,
+  `exportPdfToImages`, `convertImagesToPdf`, `isPdfFile`, `isImageFile`.
 - Séparation UI / logique PDF identique au dépôt de référence : l'UI ne
   manipule pas directement les bibliothèques PDF.
 - Rotations de prévisualisation temporaires (état en mémoire) jusqu'à

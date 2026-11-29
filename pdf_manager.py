@@ -19,6 +19,7 @@ from tkinterdnd2 import TkinterDnD
 from pdf_manager_version import __version__
 from pdf_manager_ui.compress import CompressionTabMixin
 from pdf_manager_ui.export_images import ExportImagesTabMixin
+from pdf_manager_ui.images_to_pdf import ImagesToPdfTabMixin
 from pdf_manager_ui.merge import MergeTabMixin
 from pdf_manager_ui.preview import PreviewMixin
 from pdf_manager_ui.split import SplitTabMixin
@@ -54,6 +55,7 @@ class PdfManagerApp(
     SplitTabMixin,
     CompressionTabMixin,
     ExportImagesTabMixin,
+    ImagesToPdfTabMixin,
     PreviewMixin,
 ):
     """Main window for the PDF file management application.
@@ -129,6 +131,10 @@ class PdfManagerApp(
         self.export_pages_mode_var = tk.StringVar(value="all")
         self.export_pages_var = tk.StringVar(value="")
         self.export_compression_var = tk.StringVar(value="balanced")
+        self.images_to_pdf_files = []
+        self.images_to_pdf_format_var = tk.StringVar(value="A4")
+        self.images_to_pdf_orientation_var = tk.StringVar(value="auto")
+        self.images_to_pdf_output_var = tk.StringVar(value="")
 
         self.notebook = ttk.Notebook(root)
         self.notebook.pack(fill="both", expand=True)
@@ -137,16 +143,19 @@ class PdfManagerApp(
         self.split_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.compress_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.export_images_tab = tk.Frame(self.notebook, padx=10, pady=10)
+        self.images_to_pdf_tab = tk.Frame(self.notebook, padx=10, pady=10)
 
         self.notebook.add(self.merge_tab, text=self.t("merge_tab"))
         self.notebook.add(self.split_tab, text=self.t("split_tab"))
         self.notebook.add(self.compress_tab, text=self.t("compress_tab"))
         self.notebook.add(self.export_images_tab, text=self.t("export_images_tab"))
+        self.notebook.add(self.images_to_pdf_tab, text=self.t("images_to_pdf_tab"))
 
         self.build_merge_tab()
         self.build_split_tab()
         self.build_compress_tab()
         self.build_export_images_tab()
+        self.build_images_to_pdf_tab()
         self.apply_language()
 
     @staticmethod
@@ -307,6 +316,7 @@ class PdfManagerApp(
         self.notebook.tab(1, text=self.t("split_tab"))
         self.notebook.tab(2, text=self.t("compress_tab"))
         self.notebook.tab(3, text=self.t("export_images_tab"))
+        self.notebook.tab(4, text=self.t("images_to_pdf_tab"))
 
         self.merge_title_label.config(text=self.t("merge_title"))
         self.signature_label.config(text=self.t("signature"))
@@ -359,6 +369,19 @@ class PdfManagerApp(
         self.export_compression_balanced.config(text=self.t("compress_balanced"))
         self.export_compression_high.config(text=self.t("export_compression_high"))
         self.export_button.config(text=self.t("export_button"))
+
+        self.images_to_pdf_title_label.config(text=self.t("images_to_pdf_title"))
+        self.images_to_pdf_add_button.config(text=self.t("select_images"))
+        self.images_to_pdf_remove_button.config(text=self.t("remove_selection"))
+        self.images_to_pdf_format_label.config(text=self.t("page_format_label"))
+        self.images_to_pdf_orientation_label.config(text=self.t("page_orientation_label"))
+        self.images_to_pdf_orientation_auto_radio.config(text=self.t("page_orientation_auto"))
+        self.images_to_pdf_orientation_portrait_radio.config(text=self.t("page_orientation_portrait"))
+        self.images_to_pdf_orientation_landscape_radio.config(text=self.t("page_orientation_landscape"))
+        self.images_to_pdf_output_label.config(text=self.t("output_file_label"))
+        self.images_to_pdf_choose_output_button.config(text=self.t("choose"))
+        self.images_to_pdf_convert_button.config(text=self.t("images_to_pdf_button"))
+        self.refresh_images_to_pdf_list()
 
         self.update_preview()
 

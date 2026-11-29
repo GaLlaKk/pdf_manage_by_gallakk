@@ -1,6 +1,6 @@
 # PDF Manager von GaLlaKk
 
-Eine Python-Desktopanwendung zum Zusammenführen, Teilen, Komprimieren, Drehen und Neuanordnen von PDF-Seiten. Die Anwendung läuft lokal: Sie können Ihre PDFs verwalten, ohne private Dokumente bei einem Onlinedienst hochzuladen oder zu teilen.
+Eine Python-Desktopanwendung zum Zusammenführen, Teilen, Komprimieren, Drehen und Neuanordnen von PDF-Seiten, zum Exportieren von PDFs als Bilder und zum Umwandeln von Bildstapeln in PDF. Die Anwendung läuft lokal: Sie können Ihre PDFs verwalten, ohne private Dokumente bei einem Onlinedienst hochzuladen oder zu teilen.
 
 ## In einer anderen Sprache lesen
 
@@ -12,6 +12,8 @@ Eine Python-Desktopanwendung zum Zusammenführen, Teilen, Komprimieren, Drehen u
 - Ein PDF in einzelne Seiten aufteilen.
 - PDFs verlustfrei oder im ausgewogenen Modus komprimieren.
 - Seiten vor dem Speichern drehen und neu anordnen.
+- Ein PDF als Bilder exportieren (PNG, JPEG, WebP).
+- Einen Stapel von Bildern in ein einzelnes PDF mit A4/A3 und Hochformat/Querformat/Automatik umwandeln.
 - Den Fortschritt länger dauernder Vorgänge anzeigen.
 
 ## Downloads
@@ -52,7 +54,7 @@ python -m pytest -q
 ## Projektstruktur
 
 - `pdf_manager.py`: Einstiegspunkt der Anwendung und Steuerung des Hauptfensters.
-- `pdf_manager_ui/`: UI-Funktionen für Zusammenführen, Teilen, Komprimieren und Vorschau.
+- `pdf_manager_ui/`: UI-Funktionen für Zusammenführen, Teilen, Komprimieren, Export als Bilder, Bilder-zu-PDF und Vorschau.
 - `assets/icons/`: Quelldateien der Anwendungssymbole.
 - `scripts/`: eigenständige Skripte zum Erstellen und Verpacken von Releases.
 - `tests/`: Tests der Anwendung und des PDF-Dienstes.

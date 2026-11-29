@@ -1,6 +1,6 @@
 # PDF Manager par GaLlaKk
 
-Une application de bureau Python pour fusionner, séparer, compresser, faire pivoter et réorganiser les pages de fichiers PDF. L'application fonctionne localement : vous pouvez gérer vos PDF sans téléverser ni partager vos documents privés avec un service en ligne.
+Une application de bureau Python pour fusionner, séparer, compresser, faire pivoter et réorganiser les pages de fichiers PDF, exporter un PDF en images et transformer un lot d'images en PDF. L'application fonctionne localement : vous pouvez gérer vos PDF sans téléverser ni partager vos documents privés avec un service en ligne.
 
 ## Lire dans une autre langue
 
@@ -12,6 +12,8 @@ Une application de bureau Python pour fusionner, séparer, compresser, faire piv
 - Séparer un PDF en pages individuelles.
 - Compresser les PDF en mode sans perte ou équilibré.
 - Faire pivoter et réorganiser les pages avant l'enregistrement.
+- Exporter un PDF en images (PNG, JPEG, WebP).
+- Transformer un lot d'images en un PDF unique avec format A4/A3 et orientation portrait/paysage/automatique.
 - Suivre la progression des opérations longues.
 
 ## Téléchargements
@@ -52,7 +54,7 @@ python -m pytest -q
 ## Organisation du projet
 
 - `pdf_manager.py` : point d'entrée de l'application et orchestration de la fenêtre principale.
-- `pdf_manager_ui/` : interface regroupée par fonctions de fusion, séparation, compression et aperçu.
+- `pdf_manager_ui/` : interface regroupée par fonctions de fusion, séparation, compression, export en images, conversion images vers PDF et aperçu.
 - `assets/icons/` : fichiers source des icônes de l'application.
 - `scripts/` : scripts autonomes de compilation et de création des packages de publication.
 - `tests/` : tests de l'application et du service PDF.

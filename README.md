@@ -1,6 +1,6 @@
 # PDF Manager by GaLlaKk
 
-A Python desktop application for merging, splitting, compressing, rotating, and reordering PDF pages.
+A Python desktop application for merging, splitting, compressing, rotating, reordering PDF pages, exporting PDFs to images, and converting batches of images to PDF.
 
 PDF Manager runs locally: you can manage your PDFs without uploading or sharing private documents with an online service.
 
@@ -14,6 +14,8 @@ PDF Manager runs locally: you can manage your PDFs without uploading or sharing 
 - Split a PDF into individual pages.
 - Compress PDFs in lossless or balanced mode.
 - Rotate and reorder pages before saving.
+- Export a PDF as images (PNG, JPEG, WebP).
+- Convert a batch of images into a single PDF with A4/A3 and portrait/landscape/auto orientation.
 - Display progress while long-running operations are in progress.
 
 ## Downloads
@@ -54,7 +56,7 @@ python -m pytest -q
 ## Project layout
 
 - `pdf_manager.py`: application entry point and main-window orchestration.
-- `pdf_manager_ui/`: UI behavior grouped by merge, split, compression, and preview.
+- `pdf_manager_ui/`: UI behavior grouped by merge, split, compression, export-to-images, images-to-PDF, and preview.
 - `assets/icons/`: application icon source files.
 - `scripts/`: standalone build and release packaging scripts.
 - `tests/`: application and PDF-service tests.
