@@ -6,6 +6,7 @@
 # ============================================================
 
 import os
+import re
 import tempfile
 
 import pymupdf
@@ -191,6 +192,119 @@ def compress_pdf(pdf_file, output_path, mode="lossless"):
             os.remove(temporary_path)
 
     return destination_path
+
+
+def _parse_page_selection(page_selection, total_pages):
+    """Return sorted zero-based page indexes for a textual selection."""
+    if total_pages <= 0:
+        raise ValueError("The PDF is empty.")
+    if page_selection is None:
+        return list(range(total_pages))
+
+    selection = str(page_selection).strip()
+    if not selection:
+        return list(range(total_pages))
+
+    indexes = set()
+    for token in re.split(r"[;,]", selection):
+        token = token.strip()
+        if not token:
+            continue
+        if "-" in token:
+            bounds = token.split("-", 1)
+            if len(bounds) != 2:
+                raise ValueError(f"Invalid page range: {token}")
+            start_text, end_text = bounds[0].strip(), bounds[1].strip()
+            if not start_text.isdigit() or not end_text.isdigit():
+                raise ValueError(f"Invalid page range: {token}")
+            start_page = int(start_text)
+            end_page = int(end_text)
+            if start_page <= 0 or end_page <= 0 or end_page < start_page:
+                raise ValueError(f"Invalid page range: {token}")
+            for page_number in range(start_page, end_page + 1):
+                if page_number > total_pages:
+                    raise ValueError(
+                        f"Page {page_number} is out of range (1-{total_pages})."
+                    )
+                indexes.add(page_number - 1)
+            continue
+
+        if not token.isdigit():
+            raise ValueError(f"Invalid page number: {token}")
+        page_number = int(token)
+        if page_number <= 0 or page_number > total_pages:
+            raise ValueError(f"Page {page_number} is out of range (1-{total_pages}).")
+        indexes.add(page_number - 1)
+
+    if not indexes:
+        return list(range(total_pages))
+    return sorted(indexes)
+
+
+def export_pdf_to_images(
+    pdf_file,
+    output_dir,
+    output_name,
+    image_format="png",
+    compression_level="balanced",
+    page_selection=None,
+):
+    """Export selected pages from a PDF as images."""
+    if not is_pdf_file(pdf_file):
+        raise ValueError(f"The PDF file is missing or invalid: {pdf_file}")
+    if not isinstance(output_name, str) or not output_name.strip():
+        raise ValueError("The output image name is required.")
+
+    format_name = str(image_format).strip().lower()
+    if format_name == "jpg":
+        format_name = "jpeg"
+    if format_name not in {"png", "jpeg", "webp"}:
+        raise ValueError(f"Unsupported output format: {image_format}")
+
+    level_name = str(compression_level).strip().lower()
+    if level_name not in {"low", "balanced", "high"}:
+        raise ValueError(f"Unsupported compression level: {compression_level}")
+
+    source_path = os.path.abspath(pdf_file)
+    destination_dir = os.path.abspath(output_dir) if output_dir else os.path.dirname(source_path)
+    os.makedirs(destination_dir, exist_ok=True)
+
+    with pymupdf.open(source_path) as document:
+        selected_indexes = _parse_page_selection(page_selection, document.page_count)
+        total_digits = len(str(document.page_count))
+        created_files = []
+
+        for page_index in selected_indexes:
+            page = document[page_index]
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
+            image_mode = "RGB" if pixmap.n < 4 else "RGBA"
+            image = pymupdf.Pixmap(pymupdf.csRGB, pixmap) if pixmap.n > 4 else pixmap
+            try:
+                pil_image = image.pil_image()
+            finally:
+                if image is not pixmap:
+                    image = None
+
+            file_name = f"{output_name}_{str(page_index + 1).zfill(total_digits)}.{format_name}"
+            output_path = os.path.join(destination_dir, file_name)
+
+            save_kwargs = {}
+            if format_name == "png":
+                save_kwargs["optimize"] = True
+                save_kwargs["compress_level"] = {"low": 1, "balanced": 6, "high": 9}[level_name]
+            elif format_name == "jpeg":
+                if image_mode == "RGBA":
+                    pil_image = pil_image.convert("RGB")
+                save_kwargs["optimize"] = True
+                save_kwargs["quality"] = {"low": 92, "balanced": 82, "high": 70}[level_name]
+            elif format_name == "webp":
+                save_kwargs["method"] = 6
+                save_kwargs["quality"] = {"low": 92, "balanced": 82, "high": 70}[level_name]
+
+            pil_image.save(output_path, format=format_name.upper(), **save_kwargs)
+            created_files.append(output_path)
+
+    return created_files
 
 
 def is_pdf_file(path):

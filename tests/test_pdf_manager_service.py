@@ -9,7 +9,14 @@ import pymupdf
 import pytest
 from pypdf import PdfWriter
 
-from pdf_manager_service import compress_pdf, merge_pdfs, rotate_pdf_pages, split_pdf_pages
+from pdf_manager_service import (
+    _parse_page_selection,
+    compress_pdf,
+    export_pdf_to_images,
+    merge_pdfs,
+    rotate_pdf_pages,
+    split_pdf_pages,
+)
 from pdf_manager_translations import LANG_ORDER, TRANSLATIONS
 
 
@@ -225,3 +232,36 @@ def test_split_pdf_pages_names_for_double_digit_count(tmp_path):
         str(output_dir / "rapport_10.pdf"),
     ]
     assert all(os.path.isfile(path) for path in created)
+
+
+def test_parse_page_selection_supports_ranges_and_separators():
+    assert _parse_page_selection("1,4;7-9,2,8", 10) == [0, 1, 3, 6, 7, 8]
+
+
+def test_parse_page_selection_rejects_out_of_range_pages():
+    with pytest.raises(ValueError, match="out of range"):
+        _parse_page_selection("1,12", 10)
+
+
+def test_export_pdf_to_images_exports_selected_pages(tmp_path):
+    source = tmp_path / "source.pdf"
+    _create_pdf(source, 4)
+    original_bytes = source.read_bytes()
+    output_dir = tmp_path / "images"
+
+    created = export_pdf_to_images(
+        str(source),
+        output_dir=str(output_dir),
+        output_name="invoice",
+        image_format="jpg",
+        compression_level="high",
+        page_selection="1,3-4",
+    )
+
+    assert [os.path.basename(path) for path in created] == [
+        "invoice_1.jpeg",
+        "invoice_3.jpeg",
+        "invoice_4.jpeg",
+    ]
+    assert all(os.path.isfile(path) for path in created)
+    assert source.read_bytes() == original_bytes

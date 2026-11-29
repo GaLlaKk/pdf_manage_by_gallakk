@@ -18,6 +18,7 @@ from tkinterdnd2 import TkinterDnD
 
 from pdf_manager_version import __version__
 from pdf_manager_ui.compress import CompressionTabMixin
+from pdf_manager_ui.export_images import ExportImagesTabMixin
 from pdf_manager_ui.merge import MergeTabMixin
 from pdf_manager_ui.preview import PreviewMixin
 from pdf_manager_ui.split import SplitTabMixin
@@ -48,7 +49,13 @@ def resource_path(filename):
     bundle_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(bundle_dir, filename)
 
-class PdfManagerApp(MergeTabMixin, SplitTabMixin, CompressionTabMixin, PreviewMixin):
+class PdfManagerApp(
+    MergeTabMixin,
+    SplitTabMixin,
+    CompressionTabMixin,
+    ExportImagesTabMixin,
+    PreviewMixin,
+):
     """Main window for the PDF file management application.
 
     Fenêtre principale de l'application de gestion des fichiers PDF.
@@ -115,6 +122,13 @@ class PdfManagerApp(MergeTabMixin, SplitTabMixin, CompressionTabMixin, PreviewMi
         self.compress_source_var = tk.StringVar(value="")
         self.compress_output_var = tk.StringVar(value="")
         self.compress_mode_var = tk.StringVar(value="lossless")
+        self.export_source_var = tk.StringVar(value="")
+        self.export_output_dir_var = tk.StringVar(value="")
+        self.export_name_var = tk.StringVar(value="")
+        self.export_format_var = tk.StringVar(value="png")
+        self.export_pages_mode_var = tk.StringVar(value="all")
+        self.export_pages_var = tk.StringVar(value="")
+        self.export_compression_var = tk.StringVar(value="balanced")
 
         self.notebook = ttk.Notebook(root)
         self.notebook.pack(fill="both", expand=True)
@@ -122,14 +136,17 @@ class PdfManagerApp(MergeTabMixin, SplitTabMixin, CompressionTabMixin, PreviewMi
         self.merge_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.split_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.compress_tab = tk.Frame(self.notebook, padx=10, pady=10)
+        self.export_images_tab = tk.Frame(self.notebook, padx=10, pady=10)
 
         self.notebook.add(self.merge_tab, text=self.t("merge_tab"))
         self.notebook.add(self.split_tab, text=self.t("split_tab"))
         self.notebook.add(self.compress_tab, text=self.t("compress_tab"))
+        self.notebook.add(self.export_images_tab, text=self.t("export_images_tab"))
 
         self.build_merge_tab()
         self.build_split_tab()
         self.build_compress_tab()
+        self.build_export_images_tab()
         self.apply_language()
 
     @staticmethod
@@ -289,6 +306,7 @@ class PdfManagerApp(MergeTabMixin, SplitTabMixin, CompressionTabMixin, PreviewMi
         self.notebook.tab(0, text=self.t("merge_tab"))
         self.notebook.tab(1, text=self.t("split_tab"))
         self.notebook.tab(2, text=self.t("compress_tab"))
+        self.notebook.tab(3, text=self.t("export_images_tab"))
 
         self.merge_title_label.config(text=self.t("merge_title"))
         self.signature_label.config(text=self.t("signature"))
@@ -324,6 +342,23 @@ class PdfManagerApp(MergeTabMixin, SplitTabMixin, CompressionTabMixin, PreviewMi
         self.compress_balanced_radio.config(text=self.t("compress_balanced"))
         self.compress_info_label.config(text=self.t("compress_info"))
         self.compress_button.config(text=self.t("compress_button"))
+
+        self.export_title_label.config(text=self.t("export_title"))
+        self.export_input_label.config(text=self.t("pdf_file_label"))
+        self.export_choose_file_button.config(text=self.t("browse"))
+        self.export_output_dir_label.config(text=self.t("output_dir_label"))
+        self.export_choose_output_dir_button.config(text=self.t("choose"))
+        self.export_name_label.config(text=self.t("export_name_label"))
+        self.export_format_label.config(text=self.t("export_format_label"))
+        self.export_pages_label.config(text=self.t("export_pages_label"))
+        self.export_all_pages_radio.config(text=self.t("export_all_pages"))
+        self.export_custom_pages_radio.config(text=self.t("export_custom_pages"))
+        self.export_pages_hint_label.config(text=self.t("export_pages_hint"))
+        self.export_compression_label.config(text=self.t("compress_mode_label"))
+        self.export_compression_low.config(text=self.t("export_compression_low"))
+        self.export_compression_balanced.config(text=self.t("compress_balanced"))
+        self.export_compression_high.config(text=self.t("export_compression_high"))
+        self.export_button.config(text=self.t("export_button"))
 
         self.update_preview()
 
