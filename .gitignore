@@ -1,3 +1,5 @@
+.venv
+*.pyc
 .vscode/settings.json
 */__pycache__/*
 __*
