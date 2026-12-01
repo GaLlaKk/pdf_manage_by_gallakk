@@ -8,7 +8,6 @@ import pymupdf
 from pdf_manager_service import rotate_pdf_pages
 
 
-
 class PreviewMixin:
     """Preview application behavior."""
 
@@ -22,7 +21,7 @@ class PreviewMixin:
         try:
             with pymupdf.open(pdf_path) as doc:
                 return doc.page_count
-        except Exception:
+        except (OSError, RuntimeError, ValueError):
             return 0
 
     def rotate_current_page(self, degrees):

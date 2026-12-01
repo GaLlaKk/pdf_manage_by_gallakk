@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from pdf_manager_version import __version__  # noqa: E402
+from pdf_manager_version import __version__
 
 
 def archive_executable(executable, archive_path, arcname):

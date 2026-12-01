@@ -177,7 +177,7 @@ class ExportImagesTabMixin:
     def on_export_source_drop(self, event):
         try:
             paths = self.export_source_entry.tk.splitlist(event.data)
-        except Exception:
+        except tk.TclError:
             paths = []
         if not paths:
             return ""
@@ -197,7 +197,7 @@ class ExportImagesTabMixin:
     def on_export_output_drop(self, event):
         try:
             paths = self.export_output_dir_entry.tk.splitlist(event.data)
-        except Exception:
+        except tk.TclError:
             paths = []
         if not paths:
             return ""

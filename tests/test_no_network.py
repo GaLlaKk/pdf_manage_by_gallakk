@@ -2,10 +2,14 @@ import ast
 import socket
 from pathlib import Path
 
-import pytest
 from pypdf import PdfWriter
 
-from pdf_manager_service import compress_pdf, merge_pdfs, rotate_pdf_pages, split_pdf_pages
+from pdf_manager_service import (
+    compress_pdf,
+    merge_pdfs,
+    rotate_pdf_pages,
+    split_pdf_pages,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN_MODULES = {

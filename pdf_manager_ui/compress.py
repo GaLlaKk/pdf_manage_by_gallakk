@@ -5,7 +5,6 @@ from tkinter import filedialog, messagebox, ttk
 from pdf_manager_service import compress_pdf
 
 
-
 class CompressionTabMixin:
     """Compression tab application behavior."""
 

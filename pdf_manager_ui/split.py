@@ -7,7 +7,6 @@ from tkinterdnd2 import DND_FILES
 from pdf_manager_service import split_pdf_pages
 
 
-
 class SplitTabMixin:
     """Split tab application behavior."""
 
@@ -103,7 +102,7 @@ class SplitTabMixin:
         """
         try:
             paths = self.split_source_entry.tk.splitlist(event.data)
-        except Exception:
+        except tk.TclError:
             paths = []
 
         if not paths:
@@ -133,7 +132,7 @@ class SplitTabMixin:
         """
         try:
             paths = self.split_output_entry.tk.splitlist(event.data)
-        except Exception:
+        except tk.TclError:
             paths = []
 
         if not paths:

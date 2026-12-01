@@ -7,7 +7,6 @@ from tkinterdnd2 import DND_FILES
 from pdf_manager_service import merge_pdfs
 
 
-
 class MergeTabMixin:
     """Merge tab application behavior."""
 
@@ -234,7 +233,7 @@ class MergeTabMixin:
         file_paths = []
         try:
             file_paths = self.file_listbox.tk.splitlist(event.data)
-        except Exception:
+        except tk.TclError:
             file_paths = []
 
         pdf_files = []

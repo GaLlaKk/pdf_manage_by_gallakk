@@ -1,6 +1,7 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from typing import ClassVar
 
 from tkinterdnd2 import DND_FILES
 
@@ -10,10 +11,10 @@ from pdf_manager_service import convert_images_to_pdf, is_image_file
 class ImagesToPdfTabMixin:
     """Images-to-PDF tab application behavior."""
 
-    IMAGE_FILE_TYPES = [
+    IMAGE_FILE_TYPES: ClassVar[tuple[tuple[str, str], ...]] = (
         ("Image files", "*.jpg *.jpeg *.png *.bmp *.tif *.tiff *.webp"),
         ("All files", "*.*"),
-    ]
+    )
 
     def build_images_to_pdf_tab(self):
         self.images_to_pdf_title_label = tk.Label(
@@ -156,7 +157,7 @@ class ImagesToPdfTabMixin:
     def on_images_to_pdf_drop(self, event):
         try:
             paths = self.images_to_pdf_listbox.tk.splitlist(event.data)
-        except Exception:
+        except tk.TclError:
             paths = []
 
         if not paths:

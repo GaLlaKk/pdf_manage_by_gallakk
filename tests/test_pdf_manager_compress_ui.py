@@ -35,7 +35,7 @@ class FakeApp(CompressionTabMixin):
         self.loading_calls.append(action)
         try:
             result = task()
-        except Exception as error:
+        except ValueError as error:
             on_error(error)
         else:
             on_success(result)

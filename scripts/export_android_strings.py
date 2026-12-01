@@ -19,7 +19,7 @@ from xml.sax.saxutils import escape
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from pdf_manager_translations import LANG_ORDER, TRANSLATIONS  # noqa: E402
+from pdf_manager_translations import LANG_ORDER, TRANSLATIONS
 
 DEFAULT_LANG = "en"
 DEFAULT_OUTPUT = os.path.join(ROOT, "docs", "android-handoff", "res")

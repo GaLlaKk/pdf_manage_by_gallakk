@@ -16,18 +16,19 @@ import pymupdf
 from PIL import Image, ImageTk
 from tkinterdnd2 import TkinterDnD
 
-from pdf_manager_version import __version__
 from pdf_manager_ui.compress import CompressionTabMixin
 from pdf_manager_ui.export_images import ExportImagesTabMixin
 from pdf_manager_ui.images_to_pdf import ImagesToPdfTabMixin
 from pdf_manager_ui.merge import MergeTabMixin
 from pdf_manager_ui.preview import PreviewMixin
 from pdf_manager_ui.split import SplitTabMixin
+from pdf_manager_version import __version__
 
 try:
     from ..pdf_manager_translations import LANG_ORDER, TRANSLATIONS
 except ImportError:
     from pdf_manager_translations import LANG_ORDER, TRANSLATIONS
+
 
 def detect_system_language():
     """Detect the interface language from the system locale.
@@ -36,7 +37,7 @@ def detect_system_language():
     """
     try:
         default_locale = locale.getlocale()[0] or ""
-    except Exception:
+    except (TypeError, ValueError, locale.Error):
         default_locale = ""
 
     if not default_locale:
@@ -49,6 +50,7 @@ def resource_path(filename):
     """Return a path to a bundled resource or a source-tree asset."""
     bundle_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(bundle_dir, filename)
+
 
 class PdfManagerApp(
     MergeTabMixin,
@@ -212,7 +214,7 @@ class PdfManagerApp(
         text = self.translations.get(self.current_lang, self.translations["fr"]).get(key, key)
         try:
             return text.format(**kwargs)
-        except Exception:
+        except (KeyError, ValueError):
             return text
 
     def window_title(self):
@@ -272,7 +274,7 @@ class PdfManagerApp(
         def execute():
             try:
                 result = task()
-            except Exception as error:
+            except (OSError, RuntimeError, TypeError, ValueError) as error:
                 if self._closing:
                     return
                 try:

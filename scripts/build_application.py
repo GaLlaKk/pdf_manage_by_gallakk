@@ -9,7 +9,6 @@ from pathlib import Path
 from PIL import Image
 from PyInstaller.__main__ import run
 
-
 ROOT = Path(__file__).resolve().parent.parent
 ICON_ASSET_DIRECTORY = ROOT / "assets" / "icons"
 SOURCE_ICON = ICON_ASSET_DIRECTORY / "pdf_manager_logo_256x256.ico"
@@ -31,7 +30,7 @@ EXCLUDED_MODULES = (
 
 sys.path.insert(0, str(ROOT))
 
-from pdf_manager_version import UNKNOWN_VERSION, _git_version, normalize_version  # noqa: E402
+from pdf_manager_version import UNKNOWN_VERSION, _git_version, normalize_version
 
 
 def largest_icon_frame(icon_path):

@@ -37,27 +37,24 @@ def split_pdf_pages(pdf_file, output_dir=None):
     destination_dir = os.path.abspath(output_dir) if output_dir else os.path.dirname(input_path)
     os.makedirs(destination_dir, exist_ok=True)
 
-    try:
-        with open(input_path, "rb") as source_file:
-            reader = PdfReader(source_file)
-            if len(reader.pages) == 0:
-                raise ValueError(f"Le PDF est vide : {input_path}")
+    with open(input_path, "rb") as source_file:
+        reader = PdfReader(source_file)
+        if len(reader.pages) == 0:
+            raise ValueError(f"Le PDF est vide : {input_path}")
 
-            base_name = os.path.splitext(os.path.basename(input_path))[0]
-            created_files = []
+        base_name = os.path.splitext(os.path.basename(input_path))[0]
+        created_files = []
 
-            for page_number, page in enumerate(reader.pages, start=1):
-                writer = PdfWriter()
-                writer.add_page(page)
-                output_path = os.path.join(destination_dir, f"{base_name}_{_format_page_number(page_number, len(reader.pages))}.pdf")
-                with open(output_path, "wb") as output_file:
-                    writer.write(output_file)
-                writer.close()
-                created_files.append(output_path)
+        for page_number, page in enumerate(reader.pages, start=1):
+            writer = PdfWriter()
+            writer.add_page(page)
+            output_path = os.path.join(destination_dir, f"{base_name}_{_format_page_number(page_number, len(reader.pages))}.pdf")
+            with open(output_path, "wb") as output_file:
+                writer.write(output_file)
+            writer.close()
+            created_files.append(output_path)
 
-            return created_files
-    except Exception:
-        raise
+        return created_files
 
 
 def merge_pdfs(pdf_files, output_path, page_rotations=None):
