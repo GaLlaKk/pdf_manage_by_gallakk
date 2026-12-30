@@ -1,8 +1,9 @@
 import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from tkinterdnd2 import DND_FILES
 
-from pdf_manager_service import compress_pdf
+from pdf_manager_service import compress_pdf, is_pdf_file
 
 
 class CompressionTabMixin:
@@ -35,6 +36,10 @@ class CompressionTabMixin:
             command=self.choose_compress_source,
         )
         self.compress_choose_file_button.pack(side="left")
+        
+        # Enable drag and drop for compress source
+        self.compress_source_entry.drop_target_register(DND_FILES)
+        self.compress_source_entry.dnd_bind("<<Drop>>", self.on_compress_source_drop)
 
         output_frame = tk.Frame(self.compress_tab, padx=15, pady=5)
         output_frame.pack(fill="x")
@@ -121,6 +126,36 @@ class CompressionTabMixin:
                     self.t("compress_fail", error=error),
                 ),
             )
+
+    def on_compress_source_drop(self, event):
+        """Handle dropped files on compress source entry.
+        
+        Traite les fichiers déposés sur le champ source de compression.
+        """
+        paths = event.data.strip('{}').split(' ')
+        dropped_file = paths[0]
+        
+        if not is_pdf_file(dropped_file):
+            messagebox.showwarning(
+                self.t("invalid_file"),
+                self.t("select_pdf"),
+            )
+            return
+        
+        def source_loaded(_page_count):
+            self.compress_source_var.set(dropped_file)
+            base_name, extension = os.path.splitext(dropped_file)
+            self.compress_output_var.set(f"{base_name}_compressed{extension}")
+
+        self.run_with_loading(
+            self.t("compress_button"),
+            lambda: self.read_pdf_page_count(dropped_file),
+            source_loaded,
+            lambda error: messagebox.showerror(
+                self.t("app_error"),
+                self.t("compress_fail", error=error),
+            ),
+        )
 
     def choose_compress_output(self):
         """Choose where to save the compressed PDF.

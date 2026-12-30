@@ -2,10 +2,11 @@ import os
 import tempfile
 import tkinter as tk
 from tkinter import filedialog, messagebox
+from tkinterdnd2 import DND_FILES
 
 import pymupdf
 
-from pdf_manager_service import rotate_pdf_pages
+from pdf_manager_service import rotate_pdf_pages, is_pdf_file
 
 
 class PreviewMixin:

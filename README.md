@@ -46,6 +46,16 @@ python -m pip install -r requirements.txt
 python pdf_manager.py
 ```
 
+### Quick launch on Unix/Linux/macOS
+
+Use the provided launcher script:
+
+```bash
+./run_pdf_manager.sh
+```
+
+See [USAGE_UNIX.md](USAGE_UNIX.md) for more information.
+
 To run the tests:
 
 ```bash
@@ -53,10 +63,19 @@ python -m pip install -r requirements-build.txt
 python -m pytest -q
 ```
 
+## Documentation
+
+- **[SPECIFICATION_FONCTIONNELLE.md](SPECIFICATION_FONCTIONNELLE.md)**: User-facing features and workflows.
+- **[SPECIFICATION_TECHNIQUE.md](SPECIFICATION_TECHNIQUE.md)**: Architecture, design, and implementation details.
+- **[AGENTS.md](AGENTS.md)**: Guidelines for development agents and project context.
+- **[USAGE_UNIX.md](USAGE_UNIX.md)**: Installation and usage guide for Unix/Linux/macOS.
+
 ## Project layout
 
 - `pdf_manager.py`: application entry point and main-window orchestration.
-- `pdf_manager_ui/`: UI behavior grouped by merge, split, compression, export-to-images, images-to-PDF, and preview.
+- `pdf_manager_ui/`: UI behavior grouped by merge, split, compression, export-to-images, images-to-PDF, watermark, and preview.
 - `assets/icons/`: application icon source files.
 - `scripts/`: standalone build and release packaging scripts.
 - `tests/`: application and PDF-service tests.
+- `run_pdf_manager.sh`: Unix/Linux/macOS launcher script.
+- `run_pdf_manager.bat`: Windows launcher script.

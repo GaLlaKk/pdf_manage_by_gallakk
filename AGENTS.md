@@ -2,7 +2,15 @@
 
 ## Objectif
 
-PDF Manager by GaLlaKk est une application de bureau Python/Tkinter qui traite les PDF localement. Elle permet de fusionner, découper, compresser, prévisualiser, réorganiser et faire pivoter des pages, d'exporter un PDF en images et de transformer un lot d'images en PDF. Aucun service en ligne n'est utilisé pour les opérations sur les documents.
+PDF Manager by GaLlaKk est une application de bureau Python/Tkinter qui traite les PDF localement. Elle permet de fusionner, découper, compresser, prévisualiser, réorganiser et faire pivoter des pages, d'exporter un PDF en images, de transformer un lot d'images en PDF et d'ajouter des filigranes. Aucun service en ligne n'est utilisé pour les opérations sur les documents.
+
+## Documentation et Spécifications
+
+Avant de travailler sur le projet, consultez :
+
+- **[SPECIFICATION_FONCTIONNELLE.md](SPECIFICATION_FONCTIONNELLE.md)** : Description détaillée des fonctionnalités, workflows et comportements attendus du point de vue utilisateur.
+- **[SPECIFICATION_TECHNIQUE.md](SPECIFICATION_TECHNIQUE.md)** : Architecture, structure du code, patterns de développement, considérations de performance.
+- **[USAGE_UNIX.md](USAGE_UNIX.md)** : Guide d'installation et d'utilisation sur Unix/Linux/macOS.
 
 ## Architecture
 
