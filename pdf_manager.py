@@ -22,6 +22,7 @@ from pdf_manager_ui.images_to_pdf import ImagesToPdfTabMixin
 from pdf_manager_ui.merge import MergeTabMixin
 from pdf_manager_ui.preview import PreviewMixin
 from pdf_manager_ui.split import SplitTabMixin
+from pdf_manager_ui.watermark import WatermarkTabMixin
 from pdf_manager_version import __version__
 
 try:
@@ -58,6 +59,7 @@ class PdfManagerApp(
     CompressionTabMixin,
     ExportImagesTabMixin,
     ImagesToPdfTabMixin,
+    WatermarkTabMixin,
     PreviewMixin,
 ):
     """Main window for the PDF file management application.
@@ -137,6 +139,12 @@ class PdfManagerApp(
         self.images_to_pdf_format_var = tk.StringVar(value="A4")
         self.images_to_pdf_orientation_var = tk.StringVar(value="auto")
         self.images_to_pdf_output_var = tk.StringVar(value="")
+        self.watermark_source_var = tk.StringVar(value="")
+        self.watermark_text_var = tk.StringVar(value="")
+        self.watermark_opacity_var = tk.DoubleVar(value=0.3)
+        self.watermark_output_var = tk.StringVar(value="")
+        self.watermark_pages_mode_var = tk.StringVar(value="all")
+        self.watermark_pages_var = tk.StringVar(value="")
 
         self.notebook = ttk.Notebook(root)
         self.notebook.pack(fill="both", expand=True)
@@ -146,18 +154,21 @@ class PdfManagerApp(
         self.compress_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.export_images_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.images_to_pdf_tab = tk.Frame(self.notebook, padx=10, pady=10)
+        self.watermark_tab = tk.Frame(self.notebook, padx=10, pady=10)
 
         self.notebook.add(self.merge_tab, text=self.t("merge_tab"))
         self.notebook.add(self.split_tab, text=self.t("split_tab"))
         self.notebook.add(self.compress_tab, text=self.t("compress_tab"))
         self.notebook.add(self.export_images_tab, text=self.t("export_images_tab"))
         self.notebook.add(self.images_to_pdf_tab, text=self.t("images_to_pdf_tab"))
+        self.notebook.add(self.watermark_tab, text=self.t("watermark_tab"))
 
         self.build_merge_tab()
         self.build_split_tab()
         self.build_compress_tab()
         self.build_export_images_tab()
         self.build_images_to_pdf_tab()
+        self.build_watermark_tab()
         self.apply_language()
 
     @staticmethod
@@ -384,6 +395,21 @@ class PdfManagerApp(
         self.images_to_pdf_choose_output_button.config(text=self.t("choose"))
         self.images_to_pdf_convert_button.config(text=self.t("images_to_pdf_button"))
         self.refresh_images_to_pdf_list()
+
+        self.watermark_title_label.config(text=self.t("watermark_title"))
+        self.watermark_input_label.config(text=self.t("watermark_input_label"))
+        self.watermark_choose_file_button.config(text=self.t("browse"))
+        self.watermark_text_label.config(text=self.t("watermark_text_label"))
+        self.watermark_opacity_label.config(text=self.t("watermark_opacity_label"))
+        self.watermark_pages_label.config(text=self.t("watermark_pages_label"))
+        self.watermark_all_pages_radio.config(text=self.t("watermark_all_pages"))
+        self.watermark_custom_pages_radio.config(text=self.t("watermark_custom_pages"))
+        self.watermark_pages_hint_label.config(text=self.t("watermark_pages_hint"))
+        self.watermark_output_label.config(text=self.t("watermark_output_label"))
+        self.watermark_choose_output_button.config(text=self.t("choose"))
+        self.watermark_button.config(text=self.t("watermark_button"))
+
+        self.notebook.tab(5, text=self.t("watermark_tab"))
 
         self.update_preview()
 

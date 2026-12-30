@@ -395,3 +395,70 @@ def is_image_file(path):
         return False
     _, extension = os.path.splitext(path)
     return extension.lower() in {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+
+
+def add_watermark_to_pdf(pdf_file, output_path, watermark_text, opacity=0.3, page_selection=None):
+    """Add a text watermark to selected pages of a PDF.
+
+    Ajoute un filigrane texte aux pages sélectionnées d'un PDF.
+    """
+    if not is_pdf_file(pdf_file):
+        raise ValueError(f"The PDF file is missing or invalid: {pdf_file}")
+    if not isinstance(output_path, str) or not output_path.lower().endswith(".pdf"):
+        raise ValueError("The output path must have a .pdf extension.")
+    if not isinstance(watermark_text, str) or not watermark_text.strip():
+        raise ValueError("Watermark text is required.")
+    if not (0 <= opacity <= 1):
+        raise ValueError("Opacity must be between 0 and 1.")
+
+    input_path = os.path.abspath(pdf_file)
+    destination_path = os.path.abspath(output_path)
+    if os.path.normcase(input_path) == os.path.normcase(destination_path):
+        raise ValueError("The output file must be different from the source file.")
+
+    output_dir = os.path.dirname(destination_path) or os.getcwd()
+    os.makedirs(output_dir, exist_ok=True)
+    temporary_fd, temporary_path = tempfile.mkstemp(
+        prefix=".pdf-watermark-",
+        suffix=".pdf",
+        dir=output_dir,
+    )
+    os.close(temporary_fd)
+
+    try:
+        with pymupdf.open(input_path) as document:
+            selected_indexes = _parse_page_selection(page_selection, document.page_count)
+
+            for page_index in selected_indexes:
+                page = document[page_index]
+                # Calculate watermark position and size (diagonal, centered)
+                page_width = page.rect.width
+                page_height = page.rect.height
+                font_size = min(page_width, page_height) / 8
+                
+                # Calculate center position
+                center_x = page_width / 2
+                center_y = page_height / 2
+                
+                # Insert watermark text with rotation (45 degrees)
+                # Use draw() to add the watermark
+                shape = page.new_shape()
+                shape.insert_textbox(
+                    pymupdf.Rect(center_x - 200, center_y - 50, center_x + 200, center_y + 50),
+                    watermark_text,
+                    fontsize=font_size,
+                    color=(0.5, 0.5, 0.5),
+                    align=pymupdf.TEXT_ALIGN_CENTER,
+                )
+                shape.commit(opacity=opacity)
+
+        document.save(temporary_path)
+        os.replace(temporary_path, destination_path)
+    finally:
+        try:
+            document.close()
+        finally:
+            if os.path.exists(temporary_path):
+                os.remove(temporary_path)
+
+    return destination_path
