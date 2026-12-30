@@ -441,7 +441,6 @@ def add_watermark_to_pdf(pdf_file, output_path, watermark_text, opacity=0.3, pag
                 center_y = page_height / 2
                 
                 # Insert watermark text with rotation (45 degrees)
-                # Use draw() to add the watermark
                 shape = page.new_shape()
                 shape.insert_textbox(
                     pymupdf.Rect(center_x - 200, center_y - 50, center_x + 200, center_y + 50),
@@ -449,16 +448,15 @@ def add_watermark_to_pdf(pdf_file, output_path, watermark_text, opacity=0.3, pag
                     fontsize=font_size,
                     color=(0.5, 0.5, 0.5),
                     align=pymupdf.TEXT_ALIGN_CENTER,
+                    fill_opacity=opacity,
+                    stroke_opacity=opacity,
                 )
-                shape.commit(opacity=opacity)
+                shape.commit()
 
-        document.save(temporary_path)
+            document.save(temporary_path)
         os.replace(temporary_path, destination_path)
     finally:
-        try:
-            document.close()
-        finally:
-            if os.path.exists(temporary_path):
-                os.remove(temporary_path)
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
 
     return destination_path
