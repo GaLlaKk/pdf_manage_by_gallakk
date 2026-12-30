@@ -21,6 +21,7 @@ from pdf_manager_ui.export_images import ExportImagesTabMixin
 from pdf_manager_ui.images_to_pdf import ImagesToPdfTabMixin
 from pdf_manager_ui.merge import MergeTabMixin
 from pdf_manager_ui.preview import PreviewMixin
+from pdf_manager_ui.preview_standalone import PreviewStandaloneMixin
 from pdf_manager_ui.split import SplitTabMixin
 from pdf_manager_ui.watermark import WatermarkTabMixin
 from pdf_manager_version import __version__
@@ -60,6 +61,7 @@ class PdfManagerApp(
     ExportImagesTabMixin,
     ImagesToPdfTabMixin,
     WatermarkTabMixin,
+    PreviewStandaloneMixin,
     PreviewMixin,
 ):
     """Main window for the PDF file management application.
@@ -155,6 +157,7 @@ class PdfManagerApp(
         self.export_images_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.images_to_pdf_tab = tk.Frame(self.notebook, padx=10, pady=10)
         self.watermark_tab = tk.Frame(self.notebook, padx=10, pady=10)
+        self.preview_standalone_tab = tk.Frame(self.notebook, padx=10, pady=10)
 
         self.notebook.add(self.merge_tab, text=self.t("merge_tab"))
         self.notebook.add(self.split_tab, text=self.t("split_tab"))
@@ -162,6 +165,7 @@ class PdfManagerApp(
         self.notebook.add(self.export_images_tab, text=self.t("export_images_tab"))
         self.notebook.add(self.images_to_pdf_tab, text=self.t("images_to_pdf_tab"))
         self.notebook.add(self.watermark_tab, text=self.t("watermark_tab"))
+        self.notebook.add(self.preview_standalone_tab, text=self.t("preview_tab"))
 
         self.build_merge_tab()
         self.build_split_tab()
@@ -169,6 +173,7 @@ class PdfManagerApp(
         self.build_export_images_tab()
         self.build_images_to_pdf_tab()
         self.build_watermark_tab()
+        self.build_preview_standalone_tab()
         self.apply_language()
 
     @staticmethod
@@ -330,6 +335,8 @@ class PdfManagerApp(
         self.notebook.tab(2, text=self.t("compress_tab"))
         self.notebook.tab(3, text=self.t("export_images_tab"))
         self.notebook.tab(4, text=self.t("images_to_pdf_tab"))
+        self.notebook.tab(5, text=self.t("watermark_tab"))
+        self.notebook.tab(6, text=self.t("preview_tab"))
 
         self.merge_title_label.config(text=self.t("merge_title"))
         self.signature_label.config(text=self.t("signature"))
@@ -409,7 +416,16 @@ class PdfManagerApp(
         self.watermark_choose_output_button.config(text=self.t("choose"))
         self.watermark_button.config(text=self.t("watermark_button"))
 
-        self.notebook.tab(5, text=self.t("watermark_tab"))
+        self.preview_standalone_title_label.config(text=self.t("preview_title"))
+        self.preview_standalone_input_label.config(text=self.t("pdf_file_label"))
+        self.preview_standalone_browse_button.config(text=self.t("browse"))
+        self.preview_standalone_prev_button.config(text="←")
+        self.preview_standalone_next_button.config(text="→")
+        self.preview_standalone_rotate_left_button.config(text=self.t("rotate_left"))
+        self.preview_standalone_rotate_right_button.config(text=self.t("rotate_right"))
+        self.preview_standalone_save_rotated_button.config(text=self.t("save_rotated"))
+        self.preview_standalone_page_var.set(self.t("page_label", current=1, total=1))
+        self.preview_standalone_label.config(text=self.t("no_pdf_selected_preview"))
 
         self.update_preview()
 
